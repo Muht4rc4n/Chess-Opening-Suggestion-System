@@ -1,0 +1,57 @@
+# PROJE Makine Öğrenmesi Tabanlı Satranç Oyuncusu Stil Analizi ve Açılış Öneri Sistemi
+
+## 1. Proje Bağlamı ve Özeti
+[cite_start]Bu proje, satranç oyuncularının geçmiş oyun verilerini (PGN formatında) analiz ederek oyun stillerini belirleyen ve bu stillere uygun açılış önerileri sunan bir sistemdir[cite 5, 21]. [cite_start]Oyuncuların Agresif, Defansif veya Dengeli stillerini saptayacak ve LichessChess.com gibi platformlardan alınan geçmiş 100-500 maça dayalı kişiselleştirilmiş 3 temel açılışvaryant önerecektir[cite 25, 297, 298]. 
+
+## 2. Teknoloji Yığını
+- Dil Python
+- [cite_start]Veri İşleme ve PGN Ayrıştırma `python-chess`, `pandas`, `numpy` [cite 108, 288]
+- [cite_start]Makine Öğrenmesi `scikit-learn` (Ana model Random Forest. Alternatifler SVM, KNN) [cite 33, 75, 286, 287]
+- Kullanıcı Arayüzü `Streamlit` (Hızlı prototipleme ve web UI için)
+- [cite_start]Veri Seti Lichess Open Database (Analiz için 5.000 - 20.000 oyunluk alt küme) [cite 80, 82, 150]
+
+---
+
+## 3. Yapay Zeka Ajanı İçin Geliştirme Kuralları
+DİKKAT Lütfen bu projeyi aşağıdaki aşamalara (fazlara) sadık kalarak, modüler bir şekilde geliştir. Bir aşamayı tamamen bitirmeden, kodlarını yazmadan ve kullanıcıdan ONAY almadan kesinlikle bir sonraki aşamaya geçme.
+
+### Aşama 1 Ortam Kurulumu ve Veri Toplama (Data Parsing)
+1. Proje dizin yapısını oluştur ve gerekli kütüphaneleri içeren `requirements.txt` dosyasını hazırla.
+2. [cite_start]`python-chess` kütüphanesini kullanarak PGN dosyalarını okuyacak bir Python scripti (`data_parser.py`) yaz[cite 101, 108].
+3. Her oyun için şu bilgileri çıkartıp bir Pandas DataFrame'ine aktar
+   - [cite_start]Hamle dizileri ve toplam hamle sayısı [cite 102]
+   - [cite_start]Açılış isimleri  ECO kodları [cite 104]
+   - [cite_start]Oyuncu ratingleri ve oyun sonuçları [cite 103, 105]
+   - [cite_start]Oyun süreleri [cite 106]
+
+### Aşama 2 Veri Temizleme ve Etiketleme (Kural Tabanlı)
+[cite_start](Not Lichess verisinde hazır 'stil' etiketi olmadığı için bu aşama çok kritiktir[cite 94, 268].)
+1. [cite_start]Eksik bilgi içeren, çok kısa süren veya hatalı PGN kayıtlarını temizle[cite 112, 113, 114].
+2. [cite_start]Veriye `oyuncu_stili` adında yeni bir hedef (target) değişken sütunu ekle[cite 83]. Bu sütunu doldurmak için mantıksal bir kural (heuristic) fonksiyonu yaz
+   - [cite_start]Agresif Taş değişim sıklığı erken ve yüksekse, oyunlar ortalama hamle sayısından kısa sürüyorsa[cite 121, 124, 127].
+   - [cite_start]Defansif Piyon hamleleri yoğunluktaysa, taş değişimleri geç oluyorsa, oyun süresi ve hamle sayısı uzunsa[cite 128].
+   - Dengeli Diğer durumlarda.
+
+### Aşama 3 Özellik Çıkarımı (Feature Engineering)
+1. [cite_start]Makine öğrenmesi algoritmalarının çalışabilmesi için verileri sayısallaştır[cite 131].
+2. [cite_start]Açılış isimleri gibi kategorik verileri (One-Hot Encoding vb.) sayısal değerlere dönüştür[cite 133].
+3. [cite_start]Farklı ölçeklerdeki sayısal verileri (rating, süre vb.) MinMaxScaler veya StandardScaler ile normalize et[cite 134].
+
+### Aşama 4 Model Eğitimi ve Değerlendirme
+1. [cite_start]Veri setini %80 Eğitim (Train) ve %20 Test olarak ayır[cite 139, 140, 193, 194].
+2. [cite_start]Oyuncu stili sınıflandırması için şu modelleri eğit[cite 161, 162, 163]
+   - [cite_start]Random Forest (Ana model olarak kullanılacak) [cite 169]
+   - [cite_start]Support Vector Machines (SVM) [cite 170]
+   - [cite_start]K-Nearest Neighbors (KNN) [cite 171]
+3. [cite_start]Modellerin performansını şu metrikleri hesaplayarak ekrana yazdır ve karşılaştır Accuracy, Precision, Recall, F1-Score, Confusion Matrix[cite 198, 199, 200, 201, 202, 203].
+
+### Aşama 5 Açılış Öneri Motoru (Recommendation Engine)
+1. [cite_start]Belirlenen oyun stiline (Agresif, Defansif, Dengeli) göre, o stile en uygun 3 satranç açılışını önerecek bir mantık yaz[cite 206].
+2. Örneğin; [cite_start]Agresif çıkan bir kullanıcı için Smith-Morra Gambit veya King's Gambit gibi agresif açılışları eşleştir[cite 207, 298].
+
+### Aşama 6 Kullanıcı Arayüzü (Streamlit UI)
+1. [cite_start]`app.py` adında bir Streamlit uygulaması oluştur[cite 212].
+2. [cite_start]Arayüzde kullanıcının kendi PGN dosyasını yükleyebileceği bir alan (upload butonu) olsun[cite 213].
+3. Dosya yüklendiğinde model arka planda çalışsın ve ekranda şunları göstersin
+   - [cite_start]Stil Analizi Sonucu (Örn Oyun Stiliniz %75 Agresif, %25 Dengeli) [cite 214, 298]
+   - [cite_start]Bu stile uygun, kişiselleştirilmiş 3 adet açılış önerisi[cite 215, 298].
